@@ -80,7 +80,12 @@ def pick_emoji():
 
 def main():
     emoji = pick_emoji()
-    assert len(emoji) == 1, "entry must be exactly one emoji"
+    # Gate compliance, checked before anything is written: the entry
+    # must be exactly one emoji, no words, no other characters.
+    if len(emoji) != 1 or emoji.isspace():
+        raise ValueError(f"picked entry is not a single emoji: {emoji!r}")
+    if not (0x1F000 <= ord(emoji) <= 0x1FAFF or 0x2600 <= ord(emoji) <= 0x27BF):
+        raise ValueError(f"picked entry is outside the emoji ranges: {emoji!r}")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
